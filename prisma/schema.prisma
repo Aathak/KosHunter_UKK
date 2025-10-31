@@ -1,0 +1,104 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  Society
+  Owner
+}
+
+enum Gender {
+  Male
+  Female
+  All
+}
+
+enum Status {
+  Pending
+  Accept
+  Reject
+}
+
+model kos {
+  id              Int      @id @default(autoincrement())
+  userid          Int
+  name            String   @db.VarChar(191)
+  address         String   @default("")
+  price_per_month Int      @default(0)
+  gender          Gender   @default(All)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user    user             @relation(fields: [userid], references: [id])
+  booking books[]
+  reviews reviews[]
+  kosimg  kos_image[]
+  kosfas  kos_fasilities[]
+}
+
+model kos_image {
+  id        Int      @id @default(autoincrement())
+  kosid     Int
+  file      String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  kos       kos      @relation(fields: [kosid], references: [id])
+}
+
+model kos_fasilities {
+  id        Int      @id @default(autoincrement())
+  kosid     Int
+  fasility  String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  kos       kos      @relation(fields: [kosid], references: [id])
+}
+
+model user {
+  id        Int       @id @default(autoincrement())
+  name      String    @db.VarChar(191)
+  phone     String    @default("")
+  role      Role      @default(Society)
+  email     String    @unique @db.VarChar(191)
+  password  String    @db.VarChar(191)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  review    reviews[]
+  booking   books[]
+  kos       kos[]
+}
+
+model reviews {
+  id        Int      @id @default(autoincrement())
+  kosid     Int
+  userid    Int
+  comment   String   @db.Text
+  reply     String?  @db.Text     
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      user     @relation(fields: [userid], references: [id])
+  kos       kos      @relation(fields: [kosid], references: [id])
+}
+
+model books {
+  id        Int      @id @default(autoincrement())
+  kosid     Int
+  userid    Int
+  startDate DateTime
+  endDate   DateTime
+  status    Status   @default(Pending)  // ⭐ WAJIB (untuk owner accept/reject)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      user     @relation(fields: [userid], references: [id])
+  kos       kos      @relation(fields: [kosid], references: [id])
+}
